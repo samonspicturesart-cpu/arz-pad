@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Arizona Gamepad Pro</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://telegram.org"></script>
     <style>
         body {
             background: #0d0f13;
@@ -20,11 +20,11 @@
             touch-action: manipulation;
         }
         .section-title {
-            font-size: 12px;
+            font-size: 11px;
             color: #7a8599;
             text-transform: uppercase;
             letter-spacing: 1px;
-            margin: 8px 0 6px 0;
+            margin: 10px 0 6px 0;
             width: 100%;
             max-width: 400px;
         }
@@ -47,8 +47,8 @@
             color: #fff;
             border: 1px solid #2c3342;
             border-radius: 10px;
-            padding: 15px 4px;
-            font-size: 14px;
+            padding: 13px 4px;
+            font-size: 13px;
             font-weight: 700;
             cursor: pointer;
             transition: background 0.08s;
@@ -57,9 +57,11 @@
             background: #0088cc !important;
             border-color: #33b5ff !important;
         }
-        .btn-move { background: #142f47; border-color: #1f4b73; padding: 20px 4px; font-size: 16px; }
+        .btn-move { background: #142f47; border-color: #1f4b73; padding: 18px 4px; font-size: 16px; }
         .btn-yes { background: #163d26; border-color: #24663f; }
         .btn-no { background: #471818; border-color: #752727; }
+        .btn-tg { background: #1c2838; border-color: #2c4361; color: #7cc4fa; }
+        .btn-danger { background: #3d1418; border-color: #6e2229; color: #ff808b; }
         .cmd-row {
             display: flex;
             gap: 8px;
@@ -111,31 +113,53 @@
         <button onclick="sendRaw('/stats')">/stats</button>
     </div>
 
+    <div class="section-title">Мониторинг и Telegram-системы</div>
+    <div class="grid-4">
+        <button class="btn-tg" onclick="sendRaw('players')">👥 Игроки</button>
+        <button class="btn-tg" onclick="sendRaw('status')">📊 Статус</button>
+        <button class="btn-tg" onclick="sendRaw('checkinv')">🎒 Инвент</button>
+        <button class="btn-tg" onclick="sendRaw('screen')">📸 Скрин</button>
+
+        <button class="btn-tg" onclick="sendRaw('autoscreen')">⏱ Авто-5м</button>
+        <button class="btn-tg" onclick="sendRaw('eat')">🍔 Поесть</button>
+        <button class="btn-tg" onclick="sendRaw('/time')">⌚ /time</button>
+        <button class="btn-danger" onclick="confirmQuit()">🚪 Выход</button>
+    </div>
+
     <div class="cmd-row">
         <input type="text" id="customCmd" placeholder="Ввести текст или /команду...">
         <button class="send-btn" onclick="sendInput()">OK</button>
     </div>
 
-    <div class="status" id="statusText">Готов к работе</div>
+    <div class="status" id="statusText">Безопасный режим (без токена в коде)</div>
 
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
 
-        const BOT_TOKEN = "ВСТАВЬ_НОВЫЙ_ТОКЕН_СЮДА";
-        const CHAT_ID = "ВСТАВЬ_CHAT_ID_СЮДА";
+        // Берем токен и chat_id из параметров URL (?token=...&chat=...), если они переданы ботом
+        const urlParams = new URLSearchParams(window.location.search);
+        const BOT_TOKEN = urlParams.get('token') || "";
+        const CHAT_ID = urlParams.get('chat') || (tg.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : "");
 
         async function sendApi(text) {
             document.getElementById('statusText').innerText = "Сигнал: " + text;
-            const host = "api.telegram" + ".org";
-            const url = `https://${host}/bot${BOT_TOKEN}/sendMessage`;
-            try {
-                await fetch(url, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ chat_id: CHAT_ID, text: text })
-                });
-            } catch (e) {}
+
+            // Если токен передан в URL — отправляем напрямую, чтобы пульт НЕ закрывался
+            if (BOT_TOKEN && CHAT_ID) {
+                const host = "api.telegram" + ".org";
+                const url = `https://${host}/bot${BOT_TOKEN}/sendMessage`;
+                try {
+                    await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ chat_id: CHAT_ID, text: text })
+                    });
+                } catch (e) {}
+            } else {
+                // Иначе используем встроенный безопасный метод Telegram (без токена)
+                tg.sendData(text);
+            }
         }
 
         function tapKey(keyName) {
@@ -148,6 +172,17 @@
             sendApi(cmd);
         }
 
+        function confirmQuit() {
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('warning');
+            if (tg.showConfirm) {
+                tg.showConfirm("Точно закрыть игру (/q)?", (ok) => {
+                    if (ok) sendRaw("quit");
+                });
+            } else {
+                if (confirm("Точно закрыть игру (/q)?")) sendRaw("quit");
+            }
+        }
+
         function sendInput() {
             const inp = document.getElementById('customCmd');
             if (!inp.value.trim()) return;
@@ -155,7 +190,6 @@
             inp.value = '';
         }
 
-        // Обработка зажатия и отпускания кнопок
         document.querySelectorAll('[data-hold]').forEach(btn => {
             const keyName = btn.getAttribute('data-hold');
             let isHeld = false;
