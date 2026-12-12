@@ -3,105 +3,116 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Arizona Gamepad</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <title>Arizona Gamepad Pro</title>
+    <script src="https://telegram.org"></script>
     <style>
         body {
-            background: #0f1115;
+            background: #0d0f13;
             color: #ffffff;
             font-family: -apple-system, BlinkMacSystemFont, sans-serif;
             margin: 0;
-            padding: 16px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             align-items: center;
             user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
         }
-        h3 {
-            margin: 0 0 14px 0;
-            font-size: 16px;
-            color: #8e98a8;
+        .section-title {
+            font-size: 12px;
+            color: #7a8599;
             text-transform: uppercase;
             letter-spacing: 1px;
+            margin: 8px 0 6px 0;
+            width: 100%;
+            max-width: 400px;
         }
-        .grid {
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .grid-3 {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
+            gap: 8px;
             width: 100%;
-            max-width: 380px;
+            max-width: 400px;
         }
         button {
-            background: #1c2028;
+            background: #1a1e26;
             color: #fff;
-            border: 1px solid #2e3543;
-            border-radius: 12px;
-            padding: 18px 8px;
-            font-size: 15px;
-            font-weight: 600;
+            border: 1px solid #2c3342;
+            border-radius: 10px;
+            padding: 15px 4px;
+            font-size: 14px;
+            font-weight: 700;
             cursor: pointer;
-            transition: 0.1s;
+            transition: background 0.08s;
         }
-        button:active {
-            background: #0088cc;
-            border-color: #00aaff;
-            transform: scale(0.95);
+        button.holding, button:active {
+            background: #0088cc !important;
+            border-color: #33b5ff !important;
         }
-        .btn-blue { background: #143652; border-color: #1f5682; }
-        .btn-red { background: #4a1919; border-color: #7a2929; }
+        .btn-move { background: #142f47; border-color: #1f4b73; padding: 20px 4px; font-size: 16px; }
+        .btn-yes { background: #163d26; border-color: #24663f; }
+        .btn-no { background: #471818; border-color: #752727; }
         .cmd-row {
             display: flex;
             gap: 8px;
             width: 100%;
-            max-width: 380px;
-            margin-top: 16px;
+            max-width: 400px;
+            margin-top: 12px;
         }
         input {
             flex: 1;
-            background: #1c2028;
-            border: 1px solid #2e3543;
-            border-radius: 12px;
+            background: #1a1e26;
+            border: 1px solid #2c3342;
+            border-radius: 10px;
             color: #fff;
-            padding: 14px;
-            font-size: 15px;
+            padding: 12px;
+            font-size: 14px;
             outline: none;
         }
-        .send-btn {
-            background: #0088cc;
-            border: none;
-            padding: 0 20px;
-        }
-        .status {
-            margin-top: 14px;
-            font-size: 13px;
-            color: #4cd964;
-            min-height: 18px;
-        }
+        .send-btn { background: #0088cc; border: none; padding: 0 18px; }
+        .status { margin-top: 10px; font-size: 12px; color: #4cd964; min-height: 16px; }
     </style>
 </head>
 <body>
-    <h3>Пульт управления</h3>
+    <div class="section-title">Движение (можно зажимать)</div>
+    <div class="grid-3">
+        <button onclick="tapKey('ESC')">ESC</button>
+        <button class="btn-move" data-hold="W">W ↑</button>
+        <button onclick="tapKey('ENTER')">ENTER</button>
 
-    <div class="grid">
-        <button class="btn-red" onclick="sendCmd('[Esc] Назад')">ESC</button>
-        <button class="btn-blue" onclick="sendCmd('[W] Вперед')">W ↑</button>
-        <button class="btn-blue" onclick="sendCmd('[Enter] Ввод')">ENTER</button>
+        <button class="btn-move" data-hold="A">A ←</button>
+        <button class="btn-move" data-hold="S">S ↓</button>
+        <button class="btn-move" data-hold="D">D →</button>
+    </div>
 
-        <button class="btn-blue" onclick="sendCmd('[A] Влево')">A ←</button>
-        <button class="btn-blue" onclick="sendCmd('[S] Назад')">S ↓</button>
-        <button class="btn-blue" onclick="sendCmd('[D] Вправо')">D →</button>
+    <div class="section-title">Кнопки Arizona RP</div>
+    <div class="grid-4">
+        <button onclick="tapKey('H')">H (Сигнал)</button>
+        <button onclick="tapKey('T')">T (Чат)</button>
+        <button onclick="tapKey('F')">F (Вход)</button>
+        <button onclick="tapKey('ALT')">ALT</button>
 
-        <button onclick="sendCmd('[Up] Вверх')">Меню ↑</button>
-        <button onclick="sendCmd('[Space] Прыжок')">SPACE</button>
-        <button onclick="sendCmd('[Down] Вниз')">Меню ↓</button>
+        <button class="btn-yes" onclick="tapKey('Y')">Y (Да)</button>
+        <button class="btn-no" onclick="tapKey('N')">N (Нет)</button>
+        <button onclick="tapKey('TAB')">TAB</button>
+        <button data-hold="SHIFT">SHIFT</button>
 
-        <button onclick="sendCmd('[Alt] Действие')">ALT</button>
-        <button onclick="sendCmd('/stats')">/stats</button>
-        <button onclick="sendCmd('/time')">/time</button>
+        <button onclick="tapKey('SPACE')">SPACE</button>
+        <button onclick="tapKey('UP')">↑ Вверх</button>
+        <button onclick="tapKey('DOWN')">↓ Вниз</button>
+        <button onclick="sendRaw('/stats')">/stats</button>
     </div>
 
     <div class="cmd-row">
-        <input type="text" id="customCmd" placeholder="Команда или текст в чат...">
+        <input type="text" id="customCmd" placeholder="Ввести текст или /команду...">
         <button class="send-btn" onclick="sendInput()">OK</button>
     </div>
 
@@ -111,21 +122,65 @@
         const tg = window.Telegram.WebApp;
         tg.expand();
 
-        function sendCmd(val) {
-            if (tg.HapticFeedback) {
-                tg.HapticFeedback.impactOccurred('medium');
-            }
-            document.getElementById('statusText').innerText = "Отправлено: " + val;
-            // Передает данные напрямую в бота (работает при запуске через кнопку клавиатуры)
-            tg.sendData(val);
+        const BOT_TOKEN = "ВСТАВЬ_НОВЫЙ_ТОКЕН_СЮДА";
+        const CHAT_ID = "ВСТАВЬ_CHAT_ID_СЮДА";
+
+        async function sendApi(text) {
+            document.getElementById('statusText').innerText = "Сигнал: " + text;
+            const host = "api.telegram" + ".org";
+            const url = `https://${host}/bot${BOT_TOKEN}/sendMessage`;
+            try {
+                await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ chat_id: CHAT_ID, text: text })
+                });
+            } catch (e) {}
+        }
+
+        function tapKey(keyName) {
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+            sendApi("TAP:" + keyName);
+        }
+
+        function sendRaw(cmd) {
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+            sendApi(cmd);
         }
 
         function sendInput() {
             const inp = document.getElementById('customCmd');
             if (!inp.value.trim()) return;
-            sendCmd(inp.value.trim());
+            sendRaw(inp.value.trim());
             inp.value = '';
         }
+
+        // Обработка зажатия и отпускания кнопок
+        document.querySelectorAll('[data-hold]').forEach(btn => {
+            const keyName = btn.getAttribute('data-hold');
+            let isHeld = false;
+
+            const startHold = (e) => {
+                e.preventDefault();
+                if (isHeld) return;
+                isHeld = true;
+                btn.classList.add('holding');
+                if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+                sendApi("HOLD:" + keyName);
+            };
+
+            const endHold = (e) => {
+                if (!isHeld) return;
+                isHeld = false;
+                btn.classList.remove('holding');
+                sendApi("RELEASE:" + keyName);
+            };
+
+            btn.addEventListener('pointerdown', startHold);
+            btn.addEventListener('pointerup', endHold);
+            btn.addEventListener('pointerleave', endHold);
+            btn.addEventListener('pointercancel', endHold);
+        });
     </script>
 </body>
 </html>
