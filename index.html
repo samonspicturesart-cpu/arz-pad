@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Arizona Gamepad</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            background: #0f1115;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+        }
+        h3 {
+            margin: 0 0 14px 0;
+            font-size: 16px;
+            color: #8e98a8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 380px;
+        }
+        button {
+            background: #1c2028;
+            color: #fff;
+            border: 1px solid #2e3543;
+            border-radius: 12px;
+            padding: 18px 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        button:active {
+            background: #0088cc;
+            border-color: #00aaff;
+            transform: scale(0.95);
+        }
+        .btn-blue { background: #143652; border-color: #1f5682; }
+        .btn-red { background: #4a1919; border-color: #7a2929; }
+        .cmd-row {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            max-width: 380px;
+            margin-top: 16px;
+        }
+        input {
+            flex: 1;
+            background: #1c2028;
+            border: 1px solid #2e3543;
+            border-radius: 12px;
+            color: #fff;
+            padding: 14px;
+            font-size: 15px;
+            outline: none;
+        }
+        .send-btn {
+            background: #0088cc;
+            border: none;
+            padding: 0 20px;
+        }
+        .status {
+            margin-top: 14px;
+            font-size: 13px;
+            color: #4cd964;
+            min-height: 18px;
+        }
+    </style>
+</head>
+<body>
+    <h3>Пульт управления</h3>
+
+    <div class="grid">
+        <button class="btn-red" onclick="sendCmd('[Esc] Назад')">ESC</button>
+        <button class="btn-blue" onclick="sendCmd('[W] Вперед')">W ↑</button>
+        <button class="btn-blue" onclick="sendCmd('[Enter] Ввод')">ENTER</button>
+
+        <button class="btn-blue" onclick="sendCmd('[A] Влево')">A ←</button>
+        <button class="btn-blue" onclick="sendCmd('[S] Назад')">S ↓</button>
+        <button class="btn-blue" onclick="sendCmd('[D] Вправо')">D →</button>
+
+        <button onclick="sendCmd('[Up] Вверх')">Меню ↑</button>
+        <button onclick="sendCmd('[Space] Прыжок')">SPACE</button>
+        <button onclick="sendCmd('[Down] Вниз')">Меню ↓</button>
+
+        <button onclick="sendCmd('[Alt] Действие')">ALT</button>
+        <button onclick="sendCmd('/stats')">/stats</button>
+        <button onclick="sendCmd('/time')">/time</button>
+    </div>
+
+    <div class="cmd-row">
+        <input type="text" id="customCmd" placeholder="Команда или текст в чат...">
+        <button class="send-btn" onclick="sendInput()">OK</button>
+    </div>
+
+    <div class="status" id="statusText">Готов к работе</div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        function sendCmd(val) {
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('medium');
+            }
+            document.getElementById('statusText').innerText = "Отправлено: " + val;
+            // Передает данные напрямую в бота (работает при запуске через кнопку клавиатуры)
+            tg.sendData(val);
+        }
+
+        function sendInput() {
+            const inp = document.getElementById('customCmd');
+            if (!inp.value.trim()) return;
+            sendCmd(inp.value.trim());
+            inp.value = '';
+        }
+    </script>
+</body>
+</html>
